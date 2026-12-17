@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="アカウント保管">
+<title>📦 アカウント保管</title>
+<style>
+:root{
+  --bg:#FFF8EE; --card:#FFFFFF; --soft:#FFF4E6; --line:#F0DFC8;
+  --ink:#3B2B1C; --muted:#8C7762;
+  --orange:#E07A1F; --orange-dark:#B85D0C;
+  --red-bg:#FFE6E2; --red-ink:#B3261E; --red-line:#F5B5AC;
+  --yellow-bg:#FFF2C8; --yellow-ink:#8A6200; --yellow-line:#F2D98A;
+  --green-bg:#E3F4E0; --green-ink:#2E7D32; --green-line:#B3DFAE;
+  --blue-bg:#E6F2FB; --blue-ink:#1D6DA6; --blue-line:#B5DAF0;
+  --soon-bg:#FFE9D4; --soon-ink:#9A4F0C; --soon-line:#F2C193;
+  --pink-bg:#FDE9F1; --pink-ink:#A63B6B;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body{
+  margin:0; background:var(--bg); color:var(--ink); line-height:1.6; overflow-x:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  font-size:15px; padding-bottom:40px;
+}
+button{font-family:inherit; cursor:pointer}
+input,select,textarea{font-family:inherit; font-size:15px}
+
+header{padding:16px 16px 0; max-width:1180px; margin:0 auto}
+.title{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.title h1{margin:0; font-size:21px; font-weight:800; letter-spacing:.02em}
+.title .pic{flex:none; width:58px; height:58px}
+.title .day{font-size:13px; color:var(--muted); background:var(--card);
+            border:1px solid var(--line); border-radius:999px; padding:3px 12px}
+.gear{margin-left:auto; border:1px solid var(--line); background:var(--card); color:var(--muted);
+      border-radius:999px; padding:7px 14px; font-size:13px; font-weight:700}
+
+.warnbox{background:var(--yellow-bg); border:1px solid var(--yellow-line); color:var(--yellow-ink);
+         border-radius:16px; padding:13px 15px; margin-top:14px; font-size:13px; line-height:1.75; font-weight:700}
+.warnbox b{font-size:14px}
+.warnbox ul{margin:7px 0 0; padding-left:1.1em}
+.warnbox button{margin-top:10px; border:1px solid var(--yellow-line); background:#fff; color:var(--yellow-ink);
+                border-radius:11px; padding:8px 16px; font-size:13px; font-weight:800}
+.warnbox[hidden]{display:none}
+
+.stats{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; margin-top:14px}
+@media (max-width:560px){ .stats{grid-template-columns:minmax(0,1fr)} }
+.stat{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 16px}
+.stat b{display:block; font-size:28px; font-weight:800; line-height:1.25; word-break:break-all}
+.stat span{font-size:13px; color:var(--muted)}
+
+.todo{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-top:12px}
+.todo button{border-radius:16px; padding:12px 14px; text-align:left; font-weight:800; font-size:14px;
+             border:2px solid transparent; background:var(--card)}
+.todo button b{display:block; font-size:24px; font-weight:800; line-height:1.3}
+.todo button em{font-style:normal; margin-right:5px}
+.todo .t-over{background:var(--red-bg); border-color:var(--red-line); color:var(--red-ink)}
+.todo .t-warn{background:var(--yellow-bg); border-color:var(--yellow-line); color:var(--yellow-ink)}
+.todo .t-soon{background:var(--soon-bg); border-color:var(--soon-line); color:var(--soon-ink)}
+.todo .t-go{background:var(--blue-bg); border-color:var(--blue-line); color:var(--blue-ink)}
+.todo button.on{outline:3px solid var(--orange); outline-offset:1px}
+
+main{max-width:1180px; margin:0 auto; padding:16px; display:grid; gap:16px;
+     grid-template-columns:minmax(0,360px) minmax(0,1fr); align-items:start}
+@media (max-width:900px){ main{grid-template-columns:minmax(0,1fr)} }
+
+.panel{background:var(--card); border:1px solid var(--line); border-radius:20px; padding:16px}
+.panel h2{margin:0 0 4px; font-size:17px; font-weight:800}
+.panel .lead{margin:0 0 12px; font-size:13px; color:var(--muted)}
+
+.reads{display:grid; grid-template-columns:1fr; gap:8px; margin-bottom:12px}
+.reads button{background:var(--soft); border:1px solid var(--line); border-radius:14px;
+              padding:13px 10px; font-size:14px; font-weight:800; color:var(--ink); line-height:1.4}
+.reads button i{display:block; font-style:normal; font-size:12px; color:var(--muted); font-weight:700}
+.reads button:active{transform:scale(.97)}
+
+.field{margin-bottom:11px}
+.field label{display:block; font-size:13px; font-weight:800; margin-bottom:4px; color:var(--muted)}
+.field input,.field select,.field textarea{
+  width:100%; border:1px solid var(--line); border-radius:12px; padding:11px 12px;
+  background:#FFFDF9; color:var(--ink)}
+.field input:focus,.field select:focus{outline:2px solid var(--orange); border-color:var(--orange)}
+.field .hint{font-size:11px; color:var(--muted); margin-top:3px}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.btn-main{width:100%; border:0; background:var(--orange); color:#fff; border-radius:14px;
+          padding:14px; font-size:16px; font-weight:800; margin-top:4px}
+.btn-main:active{transform:scale(.99)}
+.btn-sub{width:100%; border:1px solid var(--line); background:var(--card); color:var(--muted);
+         border-radius:12px; padding:10px; font-size:13px; font-weight:800; margin-top:8px}
+.ghost{border:1px solid var(--line); background:var(--soft); color:var(--ink);
+       border-radius:11px; padding:9px 12px; font-size:12px; font-weight:800}
+
+.toolbar{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px}
+.toolbar input[type=search]{flex:1 1 100%; width:100%; border:1px solid var(--line); border-radius:12px;
+                            padding:11px 12px; background:#FFFDF9}
+.selbar{display:none; gap:8px; flex-wrap:wrap; align-items:center; background:var(--soft);
+        border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-bottom:12px}
+.selbar.on{display:flex}
+.selbar .n{font-weight:800; font-size:13px; margin-right:auto}
+
+.group-h{display:flex; align-items:center; gap:8px; font-weight:800; font-size:15px;
+         margin:16px 0 8px; padding:7px 14px; border-radius:999px; width:fit-content}
+.group-h.g-over{background:var(--red-bg); color:var(--red-ink)}
+.group-h.g-warn{background:var(--yellow-bg); color:var(--yellow-ink)}
+.group-h.g-soon{background:var(--soon-bg); color:var(--soon-ink)}
+.group-h.g-go{background:var(--blue-bg); color:var(--blue-ink)}
+.group-h.g-keep{background:var(--blue-bg); color:var(--blue-ink)}
+.group-h.g-done{background:var(--green-bg); color:var(--green-ink)}
+
+.cards{display:grid; gap:10px}
+.acc{background:var(--card); border:1px solid var(--line); border-left:6px solid var(--blue-line);
+     border-radius:16px; padding:12px 14px}
+.acc.over{border-left-color:#E2574C; background:#FFF6F4}
+.acc.warn{border-left-color:#E8B93A; background:#FFFCF0}
+.acc.soon{border-left-color:#E89A4A; background:#FFFAF4}
+.acc.go{border-left-color:#4E9BCB; background:#F5FAFE}
+.acc.done{opacity:.62}
+.acc-top{display:flex; align-items:center; gap:9px; flex-wrap:nowrap}
+.acc-top input[type=checkbox]{width:20px; height:20px; accent-color:var(--orange); flex:none}
+.dev{background:var(--soft); border:1px solid var(--line); border-radius:9px; flex:none;
+     padding:2px 9px; font-size:12px; font-weight:800; white-space:nowrap}
+.user{font-weight:800; font-size:15px; word-break:break-all; flex:1 1 auto; min-width:0}
+.money{margin-left:auto; font-weight:800; font-size:16px; white-space:nowrap; flex:none}
+.tag{font-size:12px; font-weight:800; border-radius:999px; padding:2px 10px; flex:none; white-space:nowrap}
+.tagrow{margin-top:7px}
+.tag.wait{background:var(--pink-bg); color:var(--pink-ink)}
+.tag.done{background:var(--green-bg); color:var(--green-ink)}
+
+.meters{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; margin-top:9px}
+.meter{border-radius:12px; padding:6px 11px; font-size:12px; font-weight:800; border:1px solid transparent}
+.meter small{display:block; font-weight:700; font-size:12px; opacity:.85}
+.m-ok{background:var(--blue-bg); color:var(--blue-ink); border-color:var(--blue-line)}
+.m-warn{background:var(--yellow-bg); color:var(--yellow-ink); border-color:var(--yellow-line)}
+.m-over{background:var(--red-bg); color:var(--red-ink); border-color:var(--red-line)}
+.m-soon{background:var(--soon-bg); color:var(--soon-ink); border-color:var(--soon-line)}
+.m-go{background:var(--blue-bg); color:var(--blue-ink); border-color:var(--blue-line)}
+.m-none{background:var(--soft); color:var(--muted); border-color:var(--line)}
+.memo{font-size:13px; color:#6B5440; margin-top:7px; word-break:break-all}
+
+.acts{display:flex; gap:7px; flex-wrap:wrap; margin-top:10px}
+.acts button{border-radius:11px; padding:9px 13px; font-size:13px; font-weight:800; border:1px solid var(--line);
+             background:var(--soft); color:var(--ink)}
+.acts .go{background:var(--orange); color:#fff; border-color:var(--orange)}
+.acts button:active{transform:scale(.97)}
+
+.empty{background:var(--card); border:2px dashed var(--line); border-radius:18px;
+       padding:30px 20px; text-align:center; color:var(--muted); font-size:14px}
+
+.veil{position:fixed; inset:0; background:rgba(60,40,20,.5); display:none;
+      align-items:center; justify-content:center; padding:16px; z-index:50}
+.veil.on{display:flex}
+.modal{background:var(--card); border-radius:22px; padding:18px; width:min(94vw,420px);
+       max-height:88vh; overflow:auto}
+.modal h3{margin:0 0 10px; font-size:17px; font-weight:800}
+.code6{font-size:44px; font-weight:800; letter-spacing:.14em; text-align:center;
+       background:var(--soft); border-radius:16px; padding:14px 8px; margin:8px 0 4px;
+       font-variant-numeric:tabular-nums}
+.code6-left{text-align:center; font-size:13px; color:var(--muted)}
+#qrbox{display:flex; justify-content:center; padding:12px; background:#fff; border-radius:16px}
+.toast{position:fixed; left:50%; bottom:22px; transform:translateX(-50%);
+       background:#3B2B1C; color:#fff; border-radius:999px; padding:11px 20px; font-size:14px;
+       font-weight:700; z-index:80; display:none; max-width:92vw; text-align:center}
+.toast.on{display:block}
+.busy{position:fixed; inset:0; background:rgba(255,248,238,.78); display:none;
+      align-items:center; justify-content:center; z-index:70; font-weight:800; font-size:16px}
+.busy.on{display:flex}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title">
+    <svg class="pic" viewBox="0 0 64 64" aria-hidden="true">
+      <ellipse cx="32" cy="57" rx="22" ry="3.4" fill="#F3E2CC"/>
+      <path d="M12 26h40v26a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" fill="#FFE2BE" stroke="#C98A3F" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M9 18h46v9H9z" fill="#FFD2A1" stroke="#C98A3F" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M32 18v38" stroke="#C98A3F" stroke-width="2"/>
+      <rect x="19" y="4" width="12" height="18" rx="2.6" fill="#DCEEFB" stroke="#4E90C0" stroke-width="2" transform="rotate(-13 25 13)"/>
+      <rect x="35" y="5" width="12" height="18" rx="2.6" fill="#E6F5E1" stroke="#5FA557" stroke-width="2" transform="rotate(11 41 14)"/>
+      <circle cx="47" cy="44" r="9" fill="#FFF6DD" stroke="#C98A3F" stroke-width="2"/>
+      <path d="M47 39v5.4l3.6 2.2" stroke="#C98A3F" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </svg>
+    <h1>アカウント保管</h1>
+    <span class="day" id="today"></span>
+    <button class="gear" id="btnSetting">⚙️ 設定</button>
+  </div>
+
+  <div class="warnbox" id="firstWarn" hidden>
+    <b>⚠️ はじめに読んでください</b>
+    <div>入れた情報は <b>このスマホの中だけ</b> に保存されます。どこにも送りません。だれにも見られません。</div>
+    <ul>
+      <li>スマホを買いかえると <b>消えます</b></li>
+      <li>ブラウザの「サイトデータを削除」でも消えます</li>
+      <li>しばらく開かないと、iPhoneが消してしまうことがあります</li>
+    </ul>
+    <div style="margin-top:8px">そのため、かならずこの2つをしてください。</div>
+    <ul>
+      <li><b>ホーム画面に追加する</b>（消えにくくなります）</li>
+      <li>ときどき <b>「💾 書き出す」</b> でバックアップを取る</li>
+    </ul>
+    <button type="button" id="warnOk">わかった</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="statCount">—</b><span>保管アカウント</span></div>
+    <div class="stat"><b id="statSum">—</b><span>残高合計（抜き済み除く）</span></div>
+  </div>
+
+  <div class="todo" id="todo"></div>
+</header>
+
+<main>
+  <section class="panel" id="formPanel">
+    <h2 id="formTitle">アカウントを追加</h2>
+    <p class="lead">2FAキーは、QRコードを写真に撮れば自動で入ります。</p>
+
+    <div class="reads">
+      <button type="button" id="btnScanQr">📱 2FAキーのQRを写真から読む<i>その場で撮っても、スクショを選んでもOK</i></button>
+    </div>
+
+    <div class="two">
+      <div class="field">
+        <label>端末</label>
+        <input id="fDevice" placeholder="例: A15">
+      </div>
+      <div class="field">
+        <label>状態</label>
+        <select id="fState"></select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>ユーザー名</label>
+      <input id="fUser" placeholder="@user1234567890123">
+    </div>
+
+    <div class="field">
+      <label>パスワード</label>
+      <input id="fPassword">
+      <div class="hint">⚙️設定に「よく使うパスワード」を入れておくと、ここに自動で入ります</div>
+    </div>
+
+    <div class="field">
+      <label>2FAキー（32桁）</label>
+      <input id="fSecret" placeholder="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567">
+      <div style="display:flex; gap:7px; margin-top:7px; flex-wrap:wrap">
+        <button type="button" class="ghost" id="btnShowQr">このキーをQRで表示</button>
+        <button type="button" class="ghost" id="btnShowCode">6桁を見る</button>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="field">
+        <label>最終ログイン日</label>
+        <input id="fLastLogin" type="date">
+        <div class="hint">ここから30日を数えます</div>
+      </div>
+      <div class="field">
+        <label>残高（円）</label>
+        <input id="fBalance" type="number" inputmode="numeric" placeholder="0">
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="field">
+        <label>本人確認エラーの日</label>
+        <input id="fErrorDate" type="date">
+      </div>
+      <div class="field">
+        <label>試せるまでの日数</label>
+        <input id="fWaitDays" type="number" inputmode="numeric" placeholder="30">
+        <div class="hint">エラーの日を入れると自動で入ります</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>メモ</label>
+      <input id="fMemo" placeholder="例: 10月末本人確認、SIM解除済み">
+    </div>
+
+    <button class="btn-main" id="btnSave">保存</button>
+    <button class="btn-sub" id="btnCancel" style="display:none">編集をやめる</button>
+  </section>
+
+  <section>
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="ユーザー名・端末・メモでさがす">
+      <button class="ghost" id="btnAll">表示中を全選択</button>
+      <button class="ghost" id="btnCal">📅 カレンダーに入れる</button>
+      <button class="ghost" id="btnExport">💾 書き出す</button>
+      <button class="ghost" id="btnImport">📂 読み込む</button>
+    </div>
+
+    <div class="selbar" id="selbar">
+      <span class="n" id="selN">0件 選択中</span>
+      <button class="ghost" id="selLogin">✅ 今日ログインした</button>
+      <button class="ghost" id="selError">⚠️ 本人確認エラーが出た</button>
+      <button class="ghost" id="selDone">✅ 抜き済みにする</button>
+      <button class="ghost" id="selKeep">📦 保管中にもどす</button>
+      <button class="ghost" id="selDel">🗑 消す</button>
+      <button class="ghost" id="selClear">やめる</button>
+    </div>
+
+    <div id="list"></div>
+  </section>
+</main>
+
+<div class="veil" id="veilQr">
+  <div class="modal">
+    <h3>📱 このキーのQRコード</h3>
+    <div id="qrbox"></div>
+    <p class="code6-left" style="margin:10px 0">認証アプリのカメラで読み取ってください</p>
+    <button class="btn-sub" id="qrClose">閉じる</button>
+  </div>
+</div>
+
+<div class="veil" id="veilCode">
+  <div class="modal">
+    <h3 id="codeWho">🔑 今の6桁</h3>
+    <div class="code6" id="code6">------</div>
+    <p class="code6-left" id="codeLeft">　</p>
+    <button class="btn-sub" id="codeClose">閉じる</button>
+  </div>
+</div>
+
+<div class="veil" id="veilSet">
+  <div class="modal">
+    <h3>⚙️ 設定</h3>
+    <div class="field">
+      <label>ログイン間隔（日）</label>
+      <input id="sInterval" type="number" inputmode="numeric">
+      <div class="hint">この日数ごとにログインが必要（いまは30日）</div>
+    </div>
+    <div class="field">
+      <label>注意を出す残り日数</label>
+      <input id="sWarn" type="number" inputmode="numeric">
+      <div class="hint">あと何日で黄色・オレンジの注意を出すか（いまは5日）</div>
+    </div>
+    <div class="field">
+      <label>試せるまでの日数（初期値）</label>
+      <input id="sWait" type="number" inputmode="numeric">
+      <div class="hint">本人確認エラーの日を入れたとき、自動で入る日数</div>
+    </div>
+    <div class="field">
+      <label>よく使うパスワード</label>
+      <input id="sPass" placeholder="（空のままでもOK）">
+      <div class="hint">新しく足すとき、自動で入ります。この端末の中だけに保存されます</div>
+    </div>
+    <button class="btn-main" id="setSave">保存</button>
+    <button class="btn-sub" id="setClose">閉じる</button>
+  </div>
+</div>
+
+<div class="busy" id="busy">少し待ってください…</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="filePick" accept="image/*" style="display:none">
+<input type="file" id="fileImport" accept=".json,application/json" style="display:none">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsSHA/3.3.1/sha.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.js"></script>
+<script>
+var KEY = 'acchokan_member_v1';
+var WARN_KEY = 'acchokan_warn_seen_v1';
+var STATES = ['保管中','ようす見','抜き済み'];
+
+var DB = { accounts: [], settings: { interval:30, warnDays:5, waitDefault:30, commonPassword:'' } };
+var DATA = null;
+var SEL = {};
+var EDIT_ID = null;
+var FILTER = '';
+
+function $(id){ return document.getElementById(id); }
+function busy(on){ $('busy').classList.toggle('on', !!on); }
+function toast(msg, ms){
+  var t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._t); t._t = setTimeout(function(){ t.classList.remove('on'); }, ms || 2600);
+}
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function yen(n){ return '¥' + Number(n || 0).toLocaleString('ja-JP'); }
+function ymd(d){
+  return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2);
+}
+function todayYmd(){ return ymd(new Date()); }
+function parseYmd(s){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||''));
+  return m ? new Date(+m[1], +m[2]-1, +m[3]) : null;
+}
+function dayDiff(a,b){ return Math.round((b.getTime()-a.getTime())/86400000); }
+function today0(){ var d=new Date(); return new Date(d.getFullYear(),d.getMonth(),d.getDate()); }
+
+/* ===== 保存・読み出し（このスマホの中だけ） ===== */
+function load(){
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw){
+      var o = JSON.parse(raw);
+      if (o && o.accounts) DB = { accounts:o.accounts, settings: Object.assign({interval:30,warnDays:5,waitDefault:30,commonPassword:''}, o.settings||{}) };
+    }
+  } catch(e){ toast('保存されていた中身を読めませんでした', 6000); }
+  try { $('firstWarn').hidden = !!localStorage.getItem(WARN_KEY); }
+  catch(e){ $('firstWarn').hidden = false; }
+  build(); render();
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(DB)); }
+  catch(e){ toast('このスマホに保存できませんでした。書き出しでバックアップしてください', 7000); }
+  build(); render();
+}
+
+/* ===== 日数の計算 ===== */
+function build(){
+  var st = DB.settings, td = today0();
+  var accounts = DB.accounts.map(function(a){
+    var o = Object.assign({}, a);
+    o.state = STATES.indexOf(o.state) >= 0 ? o.state : '保管中';
+
+    o.loginLeft = null; o.loginDue = '';
+    var ll = parseYmd(o.lastLogin);
+    if (ll){
+      var due = new Date(ll.getTime()); due.setDate(due.getDate() + Number(st.interval));
+      o.loginDue = ymd(due); o.loginLeft = dayDiff(td, due);
+    }
+    o.loginLevel = (o.state === '抜き済み' || o.loginLeft === null) ? 'none'
+      : (o.loginLeft < 0 ? 'over' : (o.loginLeft <= Number(st.warnDays) ? 'warn' : 'ok'));
+
+    o.withdrawLeft = null; o.withdrawDate = '';
+    var ed = parseYmd(o.errorDate);
+    if (ed && o.waitDays !== '' && o.waitDays !== null && o.waitDays !== undefined){
+      var wd = new Date(ed.getTime()); wd.setDate(wd.getDate() + Number(o.waitDays));
+      o.withdrawDate = ymd(wd); o.withdrawLeft = dayDiff(td, wd);
+    }
+    o.tryLevel = (o.state === '抜き済み' || o.withdrawLeft === null) ? 'none'
+      : (o.withdrawLeft <= 0 ? 'go' : (o.withdrawLeft <= Number(st.warnDays) ? 'soon' : 'ok'));
+    return o;
+  });
+  var keep = accounts.filter(function(a){ return a.state !== '抜き済み'; });
+  DATA = {
+    settings: st, today: todayYmd(), accounts: accounts,
+    total: keep.length,
+    sumBalance: keep.reduce(function(s,a){ return s + (Number(a.balance)||0); }, 0)
+  };
+}
+
+/* ===== 画面を描く ===== */
+function render(){
+  $('today').textContent = DATA.today.replace(/-/g,'/') + ' 現在';
+  $('statCount').textContent = DATA.total;
+  $('statSum').textContent = yen(DATA.sumBalance);
+
+  var st = $('fState');
+  if (!st.options.length){
+    STATES.forEach(function(s){
+      var o = document.createElement('option'); o.value = s; o.textContent = s; st.appendChild(o);
+    });
+  }
+  if (!$('fPassword').value) $('fPassword').value = DATA.settings.commonPassword;
+  if (!$('fLastLogin').value) $('fLastLogin').value = DATA.today;
+  if (EDIT_ID === null) $('fWaitDays').placeholder = String(DATA.settings.waitDefault);
+
+  var all = DATA.accounts;
+  var over = all.filter(function(a){ return a.loginLevel === 'over'; });
+  var warn = all.filter(function(a){ return a.loginLevel === 'warn'; });
+  var soon = all.filter(function(a){ return a.tryLevel === 'soon'; });
+  var go   = all.filter(function(a){ return a.tryLevel === 'go'; });
+
+  $('todo').innerHTML =
+    btnTodo('over','t-over','🔴 ログイン期限ぎれ', over.length) +
+    btnTodo('warn','t-warn','🟡 もうすぐログイン', warn.length) +
+    btnTodo('soon','t-soon','🟠 そろそろ試せる', soon.length) +
+    btnTodo('go','t-go','🔵 試せる日', go.length);
+
+  Array.prototype.forEach.call(document.querySelectorAll('#todo button'), function(b){
+    b.classList.toggle('on', FILTER === b.dataset.f);
+    b.onclick = function(){ FILTER = (FILTER === b.dataset.f) ? '' : b.dataset.f; render(); };
+  });
+
+  var q = $('q').value.trim().toLowerCase();
+  var shown = all.filter(function(a){
+    if (q && ((a.user||'') + ' ' + (a.device||'') + ' ' + (a.memo||'')).toLowerCase().indexOf(q) < 0) return false;
+    if (FILTER === 'over') return a.loginLevel === 'over';
+    if (FILTER === 'warn') return a.loginLevel === 'warn';
+    if (FILTER === 'soon') return a.tryLevel === 'soon';
+    if (FILTER === 'go')   return a.tryLevel === 'go';
+    return true;
+  });
+
+  var buckets = [
+    { cls:'g-over', label:'🔴 ログイン期限ぎれ', list:[] },
+    { cls:'g-go',   label:'🔵 試せる日', list:[] },
+    { cls:'g-soon', label:'🟠 そろそろ試せる', list:[] },
+    { cls:'g-warn', label:'🟡 もうすぐログイン', list:[] },
+    { cls:'g-keep', label:'📦 保管中', list:[] },
+    { cls:'g-done', label:'✅ 抜き済み', list:[] }
+  ];
+  shown.forEach(function(a){
+    if (a.state === '抜き済み') buckets[5].list.push(a);
+    else if (a.loginLevel === 'over') buckets[0].list.push(a);
+    else if (a.tryLevel === 'go') buckets[1].list.push(a);
+    else if (a.tryLevel === 'soon') buckets[2].list.push(a);
+    else if (a.loginLevel === 'warn') buckets[3].list.push(a);
+    else buckets[4].list.push(a);
+  });
+
+  var html = '';
+  buckets.forEach(function(b){
+    if (!b.list.length) return;
+    html += '<div class="group-h ' + b.cls + '">' + b.label + '（' + b.list.length + '件）</div>';
+    html += '<div class="cards">' + b.list.map(card).join('') + '</div>';
+  });
+  if (!html){
+    html = '<div class="empty">' + (all.length
+      ? 'あてはまるアカウントがありません。'
+      : 'まだ1件もありません。上の「アカウントを追加」から入れてください。') + '</div>';
+  }
+  $('list').innerHTML = html;
+  wireCards();
+  updateSelbar();
+}
+
+function btnTodo(key, cls, label, n){
+  var p = label.indexOf(' ');
+  var head = '<em>' + label.slice(0,p) + '</em>' + label.slice(p+1);
+  return '<button class="' + cls + '" data-f="' + key + '"><b>' + n + '</b>' + head + '</button>';
+}
+
+function card(a){
+  var cls = a.state === '抜き済み' ? 'done'
+          : a.loginLevel === 'over' ? 'over'
+          : a.tryLevel === 'go' ? 'go'
+          : a.tryLevel === 'soon' ? 'soon'
+          : a.loginLevel === 'warn' ? 'warn' : '';
+  var tag = a.state === '抜き済み' ? '<div class="tagrow"><span class="tag done">抜き済み</span></div>'
+          : a.state === 'ようす見' ? '<div class="tagrow"><span class="tag wait">ようす見</span></div>'
+          : '';
+
+  var login;
+  if (a.loginLevel === 'none'){
+    login = '<div class="meter m-none">🔄 ログイン日が未入力<small>&nbsp;</small></div>';
+  } else if (a.loginLeft < 0){
+    login = '<div class="meter m-over">🔄 ' + Math.abs(a.loginLeft) + '日 すぎています<small>期限 ' + a.loginDue + '</small></div>';
+  } else {
+    var c = a.loginLevel === 'warn' ? 'm-warn' : 'm-ok';
+    login = '<div class="meter ' + c + '">🔄 ログインまで あと' + a.loginLeft + '日<small>期限 ' + a.loginDue + '</small></div>';
+  }
+
+  var wd;
+  if (a.withdrawLeft === null){
+    wd = '<div class="meter m-none">🔁 試せる日は未設定<small>&nbsp;</small></div>';
+  } else if (a.withdrawLeft <= 0){
+    wd = '<div class="meter m-go">🔁 試せます<small>' + a.withdrawDate + ' から</small></div>';
+  } else {
+    var tc = (a.tryLevel === 'soon') ? 'm-soon' : 'm-ok';
+    wd = '<div class="meter ' + tc + '">🔁 試せるまで あと' + a.withdrawLeft + '日<small>' + a.withdrawDate + '</small></div>';
+  }
+
+  var done = (a.state === '抜き済み');
+  var keys = a.secret ? '<button data-do="code">🔑 6桁</button><button data-do="qr">📱 QR</button>' : '';
+
+  return '' +
+  '<div class="acc ' + cls + '" data-id="' + a.id + '">' +
+    '<div class="acc-top">' +
+      '<input type="checkbox" class="pick"' + (SEL[a.id] ? ' checked' : '') + '>' +
+      '<span class="dev">' + esc(a.device || '—') + '</span>' +
+      '<span class="user">' + esc(a.user || '（名前なし）') + '</span>' +
+      '<span class="money">' + (a.balance === '' || a.balance == null ? '—' : yen(a.balance)) + '</span>' +
+    '</div>' +
+    tag +
+    (done ? '' : '<div class="meters">' + login + wd + '</div>') +
+    (a.memo ? '<div class="memo">メモ：' + esc(a.memo) + '</div>' : '') +
+    '<div class="acts">' +
+      (done
+        ? '<button data-do="keep">📦 保管中にもどす</button>' + keys
+        : '<button class="go" data-do="login">✅ 今日ログインした</button>' + keys) +
+      '<button data-do="edit">✏️ 直す</button>' +
+    '</div>' +
+  '</div>';
+}
+
+function wireCards(){
+  Array.prototype.forEach.call(document.querySelectorAll('.acc'), function(el){
+    var id = el.dataset.id;
+    el.querySelector('.pick').onchange = function(){
+      if (this.checked) SEL[id] = true; else delete SEL[id];
+      updateSelbar();
+    };
+    Array.prototype.forEach.call(el.querySelectorAll('[data-do]'), function(b){
+      b.onclick = function(){ cardAction(b.dataset.do, id); };
+    });
+  });
+}
+
+function findRaw(id){
+  for (var i=0;i<DB.accounts.length;i++) if (String(DB.accounts[i].id) === String(id)) return DB.accounts[i];
+  return null;
+}
+function findShown(id){
+  for (var i=0;i<DATA.accounts.length;i++) if (String(DATA.accounts[i].id) === String(id)) return DATA.accounts[i];
+  return null;
+}
+
+function cardAction(what, id){
+  var raw = findRaw(id); if (!raw) return;
+  if (what === 'login'){
+    raw.lastLogin = todayYmd(); save();
+    toast('✅ ' + (raw.user || '') + ' を今日ログインにしました');
+  } else if (what === 'code'){
+    showCode(raw.secret, raw.user);
+  } else if (what === 'qr'){
+    showQr(raw.secret, raw.user);
+  } else if (what === 'edit'){
+    startEdit(raw);
+  } else if (what === 'keep'){
+    raw.state = '保管中'; save(); toast('📦 保管中にもどしました');
+  }
+}
+
+function selectedIds(){ return Object.keys(SEL); }
+function updateSelbar(){
+  var n = selectedIds().length;
+  $('selbar').classList.toggle('on', n > 0);
+  $('selN').textContent = n + '件 選択中';
+}
+
+/* ===== 追加・編集 ===== */
+function startEdit(a){
+  EDIT_ID = a.id;
+  $('formTitle').textContent = '✏️ ' + (a.user || 'アカウント') + ' を直す';
+  $('fDevice').value = a.device || '';
+  $('fState').value = STATES.indexOf(a.state) >= 0 ? a.state : '保管中';
+  $('fUser').value = a.user || '';
+  $('fPassword').value = a.password || '';
+  $('fSecret').value = a.secret || '';
+  $('fLastLogin').value = a.lastLogin || '';
+  $('fBalance').value = (a.balance === '' || a.balance == null) ? '' : a.balance;
+  $('fErrorDate').value = a.errorDate || '';
+  $('fWaitDays').value = (a.waitDays === '' || a.waitDays == null) ? '' : a.waitDays;
+  $('fMemo').value = a.memo || '';
+  $('btnCancel').style.display = 'block';
+  $('formPanel').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function clearForm(){
+  EDIT_ID = null;
+  $('formTitle').textContent = 'アカウントを追加';
+  $('fDevice').value = '';
+  $('fState').value = '保管中';
+  $('fUser').value = '';
+  $('fPassword').value = DB.settings.commonPassword;
+  $('fSecret').value = '';
+  $('fLastLogin').value = todayYmd();
+  $('fBalance').value = '';
+  $('fErrorDate').value = '';
+  $('fWaitDays').value = '';
+  $('fMemo').value = '';
+  $('btnCancel').style.display = 'none';
+}
+
+function saveForm(){
+  var user = $('fUser').value.trim();
+  var secret = $('fSecret').value.replace(/\s/g,'').toUpperCase();
+  if (!user && !$('fDevice').value.trim()){
+    toast('ユーザー名か端末のどちらかは入れてください'); $('fUser').focus(); return;
+  }
+  if (secret && !/^[A-Z2-7]+=*$/.test(secret)){
+    toast('2FAキーの形がちがうようです（英大文字と2〜7の数字）'); $('fSecret').focus(); return;
+  }
+  var o = {
+    id: EDIT_ID || ('a' + Date.now() + Math.floor(Math.random()*1000)),
+    device: $('fDevice').value.trim(),
+    state: $('fState').value,
+    user: user,
+    password: $('fPassword').value,
+    secret: secret,
+    lastLogin: $('fLastLogin').value,
+    balance: $('fBalance').value === '' ? '' : Number($('fBalance').value),
+    errorDate: $('fErrorDate').value,
+    waitDays: $('fWaitDays').value === '' ? '' : Number($('fWaitDays').value),
+    memo: $('fMemo').value.trim()
+  };
+  if (EDIT_ID){
+    for (var i=0;i<DB.accounts.length;i++){
+      if (String(DB.accounts[i].id) === String(EDIT_ID)){ DB.accounts[i] = o; break; }
+    }
+  } else {
+    DB.accounts.push(o);
+  }
+  clearForm(); save(); toast('💾 保存しました');
+}
+
+/* ===== 6桁（TOTP） ===== */
+function base32ToHex(s){
+  var A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567', bits = '', hex = '';
+  s = String(s || '').replace(/=+$/,'').toUpperCase();
+  for (var i=0;i<s.length;i++){
+    var v = A.indexOf(s[i]);
+    if (v < 0) continue;
+    bits += ('00000' + v.toString(2)).slice(-5);
+  }
+  for (var j=0; j+4<=bits.length; j+=4) hex += parseInt(bits.substr(j,4),2).toString(16);
+  return hex;
+}
+function totp(secret){
+  var keyHex = base32ToHex(secret);
+  if (!keyHex) return null;
+  var step = Math.floor(Date.now()/1000/30);
+  var time = ('0000000000000000' + step.toString(16)).slice(-16);
+  var sha = new jsSHA('SHA-1','HEX',{ hmacKey:{ value:keyHex, format:'HEX' } });
+  sha.update(time);
+  var h = sha.getHMAC('HEX');
+  var off = parseInt(h.substring(h.length-1),16);
+  var num = (parseInt(h.substr(off*2,8),16) & 0x7fffffff) % 1000000;
+  return ('000000' + num).slice(-6);
+}
+var codeTimer = null;
+function showCode(secret, who){
+  if (!secret){ toast('2FAキーが入っていません'); return; }
+  $('codeWho').textContent = '🔑 ' + (who || '') + ' の6桁';
+  $('veilCode').classList.add('on');
+  function tick(){
+    var c = totp(secret);
+    if (!c){ $('code6').textContent = 'よめません'; return; }
+    $('code6').textContent = c.slice(0,3) + ' ' + c.slice(3);
+    $('codeLeft').textContent = 'あと ' + (30 - Math.floor(Date.now()/1000) % 30) + ' 秒で変わります';
+  }
+  tick();
+  clearInterval(codeTimer);
+  codeTimer = setInterval(tick, 1000);
+}
+function closeCode(){ clearInterval(codeTimer); $('veilCode').classList.remove('on'); }
+
+/* ===== QRを出す ===== */
+function showQr(secret, who){
+  if (!secret){ toast('2FAキーが入っていません'); return; }
+  var uri = 'otpauth://totp/TikTok:' + encodeURIComponent(who || 'account') +
+            '?secret=' + secret + '&issuer=TikTok';
+  $('qrbox').innerHTML = '';
+  new QRCode($('qrbox'), { text: uri, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M });
+  $('veilQr').classList.add('on');
+}
+
+/* ===== QRを写真から読む ===== */
+function gotQrText(text){
+  var m = String(text).match(/[?&]secret=([A-Za-z2-7=]+)/i);
+  var secret = m ? m[1] : (/^[A-Za-z2-7=]{16,}$/.test(String(text).trim()) ? String(text).trim() : '');
+  if (!secret) return false;
+  $('fSecret').value = secret.toUpperCase();
+  var u = String(text).match(/totp\/(?:[^:]+:)?([^?]+)/);
+  if (u && !$('fUser').value){
+    try { $('fUser').value = decodeURIComponent(u[1]); } catch(e){}
+  }
+  toast('📱 2FAキーを読み取りました');
+  return true;
+}
+function decodeQrFromCanvas(cv){
+  if (typeof jsQR !== 'function') return null;
+  var cx = cv.getContext('2d', { willReadFrequently:true });
+  var img = cx.getImageData(0, 0, cv.width, cv.height);
+  var r = jsQR(img.data, img.width, img.height, { inversionAttempts:'attemptBoth' });
+  return (r && r.data) ? r.data : null;
+}
+function shrink(file, maxSide, cb){
+  var url = URL.createObjectURL(file);
+  var img = new Image();
+  img.onload = function(){
+    var sc = Math.min(1, maxSide / Math.max(img.width, img.height));
+    var cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(img.width * sc));
+    cv.height = Math.max(1, Math.round(img.height * sc));
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(url);
+    cb(cv);
+  };
+  img.onerror = function(){ URL.revokeObjectURL(url); cb(null); };
+  img.src = url;
+}
+function handleQrFile(file){
+  if (!file) return;
+  busy(true);
+  shrink(file, 1600, function(cv){
+    if (!cv){ busy(false); toast('写真を開けませんでした', 6000); return; }
+    var text = decodeQrFromCanvas(cv);
+    if (!text){
+      shrink(file, 2400, function(cv2){
+        busy(false);
+        var t2 = cv2 ? decodeQrFromCanvas(cv2) : null;
+        if (!t2 || !gotQrText(t2)){
+          toast('QRを読み取れませんでした。QRが写真いっぱいに写るように撮ってください', 7000);
+        }
+      });
+      return;
+    }
+    busy(false);
+    if (!gotQrText(text)) toast('2FAキーのQRではないようです', 6000);
+  });
+}
+
+/* ===== 書き出す・読み込む ===== */
+function download(name, text, mime){
+  var blob = new Blob([text], { type: mime || 'application/json' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+}
+function exportAll(){
+  if (!DB.accounts.length){ toast('まだ1件もありません'); return; }
+  download('アカウント保管_' + todayYmd() + '.json', JSON.stringify(DB, null, 2));
+  toast('💾 書き出しました。消えないところに保存してください', 6000);
+}
+function importAll(file){
+  if (!file) return;
+  var fr = new FileReader();
+  fr.onload = function(){
+    var o;
+    try { o = JSON.parse(String(fr.result)); }
+    catch(e){ toast('このファイルは読めませんでした', 6000); return; }
+    if (!o || !Array.isArray(o.accounts)){ toast('アカウント保管の書き出しファイルではないようです', 6000); return; }
+    if (!confirm('いまの ' + DB.accounts.length + '件 を、ファイルの ' + o.accounts.length + '件 に入れ替えます。\nよろしいですか？')) return;
+    DB = { accounts:o.accounts, settings: Object.assign({interval:30,warnDays:5,waitDefault:30,commonPassword:''}, o.settings||{}) };
+    SEL = {}; save(); toast('📂 ' + DB.accounts.length + '件を読み込みました');
+  };
+  fr.readAsText(file);
+}
+
+/* ===== カレンダーに入れる ===== */
+function icsStamp(d){
+  return d.getUTCFullYear() + ('0'+(d.getUTCMonth()+1)).slice(-2) + ('0'+d.getUTCDate()).slice(-2) +
+         'T' + ('0'+d.getUTCHours()).slice(-2) + ('0'+d.getUTCMinutes()).slice(-2) + '00Z';
+}
+function icsEsc(s){ return String(s||'').replace(/([,;\\])/g,'\\$1').replace(/\n/g,'\\n'); }
+function makeCalendar(){
+  var warnDays = Number(DB.settings.warnDays) || 5;
+  var td = today0();
+  var items = [];
+  DATA.accounts.forEach(function(a){
+    if (a.state === '抜き済み') return;
+    var who = a.user || a.device || 'アカウント';
+    if (a.loginDue){
+      var d1 = parseYmd(a.loginDue);
+      d1.setDate(d1.getDate() - warnDays);
+      if (d1 >= td) items.push({ d:d1, t:'🔄 ' + who + ' ログイン期限まであと' + warnDays + '日', b:'期限は ' + a.loginDue + ' です。TikTok Liteにログインしてください。' });
+    }
+    if (a.withdrawDate){
+      var d2 = parseYmd(a.withdrawDate);
+      d2.setDate(d2.getDate() - warnDays);
+      if (d2 >= td) items.push({ d:d2, t:'🔁 ' + who + ' あと' + warnDays + '日で試せます', b:a.withdrawDate + ' から、ポイント交換をもう一度試せます。' });
+    }
+  });
+  if (!items.length){ toast('いまのところ、先の予定はありません'); return; }
+
+  var now = new Date();
+  var lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//account-hokan//JP','CALSCALE:GREGORIAN'];
+  items.forEach(function(it, i){
+    var start = new Date(it.d.getFullYear(), it.d.getMonth(), it.d.getDate(), 9, 0, 0);
+    var end   = new Date(start.getTime() + 30*60000);
+    lines.push('BEGIN:VEVENT');
+    lines.push('UID:ah-' + now.getTime() + '-' + i + '@account-hokan');
+    lines.push('DTSTAMP:' + icsStamp(now));
+    lines.push('DTSTART:' + icsStamp(start));
+    lines.push('DTEND:' + icsStamp(end));
+    lines.push('SUMMARY:' + icsEsc(it.t));
+    lines.push('DESCRIPTION:' + icsEsc(it.b));
+    lines.push('BEGIN:VALARM');
+    lines.push('TRIGGER:-PT0M');
+    lines.push('ACTION:DISPLAY');
+    lines.push('DESCRIPTION:' + icsEsc(it.t));
+    lines.push('END:VALARM');
+    lines.push('END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  download('アカウント保管_お知らせ.ics', lines.join('\r\n'), 'text/calendar');
+  toast('📅 ' + items.length + '件の予定を作りました。カレンダーに追加してください', 7000);
+}
+
+/* ===== 設定 ===== */
+function openSetting(){
+  $('sInterval').value = DB.settings.interval;
+  $('sWarn').value = DB.settings.warnDays;
+  $('sWait').value = DB.settings.waitDefault;
+  $('sPass').value = DB.settings.commonPassword;
+  $('veilSet').classList.add('on');
+}
+
+/* ===== つなぐ ===== */
+document.addEventListener('DOMContentLoaded', function(){
+  $('btnSave').onclick = saveForm;
+  $('btnCancel').onclick = clearForm;
+  $('q').oninput = render;
+
+  $('warnOk').onclick = function(){
+    try { localStorage.setItem(WARN_KEY, '1'); } catch(e){}
+    $('firstWarn').hidden = true;
+  };
+
+  $('btnAll').onclick = function(){
+    var boxes = document.querySelectorAll('.acc .pick');
+    var allOn = selectedIds().length >= boxes.length && boxes.length > 0;
+    SEL = {};
+    if (!allOn) Array.prototype.forEach.call(document.querySelectorAll('.acc'), function(el){ SEL[el.dataset.id] = true; });
+    render();
+  };
+  $('selClear').onclick = function(){ SEL = {}; render(); };
+
+  $('selLogin').onclick = function(){
+    var ids = selectedIds(); if (!ids.length) return;
+    ids.forEach(function(id){ var r = findRaw(id); if (r) r.lastLogin = todayYmd(); });
+    SEL = {}; save(); toast('✅ ' + ids.length + '件を今日ログインにしました');
+  };
+  $('selError').onclick = function(){
+    var ids = selectedIds(); if (!ids.length) return;
+    var d = Number(DB.settings.waitDefault) || 30;
+    if (!confirm(ids.length + '件を「今日、本人確認エラーが出た」にします。\n試せる日は ' + d + '日後になります。')) return;
+    ids.forEach(function(id){
+      var r = findRaw(id);
+      if (r){ r.errorDate = todayYmd(); r.waitDays = d; r.state = 'ようす見'; }
+    });
+    SEL = {}; save(); toast('⚠️ ' + ids.length + '件を ' + d + '日後にしました');
+  };
+  $('selDone').onclick = function(){
+    var ids = selectedIds(); if (!ids.length) return;
+    ids.forEach(function(id){ var r = findRaw(id); if (r) r.state = '抜き済み'; });
+    SEL = {}; save(); toast('✅ ' + ids.length + '件を抜き済みにしました');
+  };
+  $('selKeep').onclick = function(){
+    var ids = selectedIds(); if (!ids.length) return;
+    ids.forEach(function(id){ var r = findRaw(id); if (r) r.state = '保管中'; });
+    SEL = {}; save(); toast('📦 ' + ids.length + '件を保管中にもどしました');
+  };
+  $('selDel').onclick = function(){
+    var ids = selectedIds(); if (!ids.length) return;
+    if (!confirm(ids.length + '件を消します。もとにもどせません。よろしいですか？')) return;
+    DB.accounts = DB.accounts.filter(function(a){ return ids.indexOf(String(a.id)) < 0; });
+    SEL = {}; save(); toast('🗑 消しました');
+  };
+
+  $('btnScanQr').onclick = function(){ $('filePick').value = ''; $('filePick').click(); };
+  $('filePick').onchange = function(){ handleQrFile(this.files[0]); };
+
+  $('btnExport').onclick = exportAll;
+  $('btnImport').onclick = function(){ $('fileImport').value = ''; $('fileImport').click(); };
+  $('fileImport').onchange = function(){ importAll(this.files[0]); };
+  $('btnCal').onclick = makeCalendar;
+
+  $('btnShowQr').onclick = function(){ showQr($('fSecret').value.replace(/\s/g,'').toUpperCase(), $('fUser').value); };
+  $('qrClose').onclick = function(){ $('veilQr').classList.remove('on'); };
+  $('btnShowCode').onclick = function(){ showCode($('fSecret').value.replace(/\s/g,'').toUpperCase(), $('fUser').value); };
+  $('codeClose').onclick = closeCode;
+
+  $('fErrorDate').onchange = function(){
+    if (this.value && !$('fWaitDays').value){
+      $('fWaitDays').value = DB.settings.waitDefault;
+      if ($('fState').value === '保管中') $('fState').value = 'ようす見';
+      toast('試せる日を ' + DB.settings.waitDefault + '日後に入れました');
+    }
+  };
+
+  $('btnSetting').onclick = openSetting;
+  $('setClose').onclick = function(){ $('veilSet').classList.remove('on'); };
+  $('setSave').onclick = function(){
+    DB.settings.interval = Number($('sInterval').value) || 30;
+    DB.settings.warnDays = Number($('sWarn').value) || 5;
+    DB.settings.waitDefault = Number($('sWait').value) || 30;
+    DB.settings.commonPassword = $('sPass').value;
+    save();
+    $('veilSet').classList.remove('on');
+    toast('⚙️ 設定を保存しました');
+  };
+
+  load();
+  clearForm();
+});
+</script>
+</body>
+</html>
