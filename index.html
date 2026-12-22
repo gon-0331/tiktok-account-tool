@@ -76,10 +76,14 @@ main{max-width:1180px; margin:0 auto; padding:16px; display:grid; gap:16px;
 .panel h2{margin:0 0 4px; font-size:17px; font-weight:800}
 .panel .lead{margin:0 0 12px; font-size:13px; color:var(--muted)}
 
-.reads{display:grid; grid-template-columns:1fr; gap:8px; margin-bottom:12px}
+.reads{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px}
 .reads button{background:var(--soft); border:1px solid var(--line); border-radius:14px;
-              padding:13px 10px; font-size:14px; font-weight:800; color:var(--ink); line-height:1.4}
-.reads button i{display:block; font-style:normal; font-size:12px; color:var(--muted); font-weight:700}
+              padding:12px 6px; font-size:12px; font-weight:800; color:var(--ink); line-height:1.35}
+.reads button span{display:block; font-size:19px; margin-bottom:2px}
+.reads button i{display:block; font-style:normal; font-size:13px; color:var(--muted); font-weight:700}
+.droparea{border:2px dashed var(--line); border-radius:14px; padding:12px; text-align:center;
+          font-size:12px; color:var(--muted); background:var(--soft); margin-bottom:12px}
+.droparea.hot{border-color:var(--orange); color:var(--orange-dark); background:#EDE6FA}
 .reads button:active{transform:scale(.97)}
 
 .steps{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; margin-bottom:10px}
@@ -244,14 +248,17 @@ main{max-width:1180px; margin:0 auto; padding:16px; display:grid; gap:16px;
 <main>
   <section class="panel" id="formPanel">
     <h2 id="formTitle">アカウントを追加</h2>
-    <p class="lead">2FAキーは、QRコードを写真に撮れば自動で入ります。</p>
+    <p class="lead">2FAキーはQRから読めます。残高とユーザー名は手で入れてください。</p>
 
     <div class="steps" id="steps"></div>
-    <button type="button" class="nextup" id="nextUp">次は ① 2FAのQRを読む</button>
+    <button type="button" class="nextup" id="nextUp">次は ① 残高を入れる</button>
 
     <div class="reads">
-      <button type="button" id="btnScanQr">📱 2FAキーのQRを写真から読む<i>その場で撮っても、スクショを選んでもOK</i></button>
+      <button type="button" data-jump="fBalance"><span>💰</span>残高<i>手で入れる</i></button>
+      <button type="button" data-jump="fUser"><span>👤</span>ユーザー名<i>手で入れる</i></button>
+      <button type="button" id="btnScanQr"><span>📱</span>2FAキー<i>QRを撮る</i></button>
     </div>
+    <div class="droparea" id="drop">PCではQRのスクショの貼り付け（Ctrl/⌘+V）・ドロップもできます</div>
 
     <div class="two">
       <div class="field">
@@ -272,7 +279,7 @@ main{max-width:1180px; margin:0 auto; padding:16px; display:grid; gap:16px;
     <div class="field">
       <label>パスワード</label>
       <input id="fPassword">
-      <div class="hint">⚙️設定に「よく使うパスワード」を入れておくと、ここに自動で入ります</div>
+      <div class="hint">共通パスワードを自動で入れています（設定で変更）</div>
     </div>
 
     <div class="field">
@@ -330,7 +337,7 @@ main{max-width:1180px; margin:0 auto; padding:16px; display:grid; gap:16px;
       <span class="n" id="selN">0件 選択中</span>
       <button class="ghost" id="selLogin">✅ 今日ログインした</button>
       <button class="ghost" id="selError">⚠️ 本人確認エラーが出た</button>
-      <button class="ghost" id="selDone">✅ 抜き済みにする</button>
+      <button class="ghost" id="selDone">💰 抜き済みにする</button>
       <button class="ghost" id="selKeep">📦 保管中にもどす</button>
       <button class="ghost" id="selDel">🗑 消す</button>
       <button class="ghost" id="selClear">やめる</button>
@@ -388,15 +395,15 @@ main{max-width:1180px; margin:0 auto; padding:16px; display:grid; gap:16px;
     <div class="field">
       <label>注意を出す残り日数</label>
       <input id="sWarn" type="number" inputmode="numeric">
-      <div class="hint">あと何日で黄色・オレンジの注意を出すか（いまは5日）</div>
+      <div class="hint">あと何日で黄色の注意を出すか（いまは5日）</div>
     </div>
     <div class="field">
       <label>試せるまでの日数（初期値）</label>
       <input id="sWait" type="number" inputmode="numeric">
-      <div class="hint">本人確認エラーの日を入れたとき、自動で入る日数</div>
+      <div class="hint">本人確認エラーの日を入れたとき、自動で入る日数（いまは30日）</div>
     </div>
     <div class="field">
-      <label>よく使うパスワード</label>
+      <label>共通パスワード</label>
       <input id="sPass" placeholder="（空のままでもOK）">
       <div class="hint">新しく足すとき、自動で入ります。この端末の中だけに保存されます</div>
     </div>
@@ -581,7 +588,7 @@ function render(){
 }
 
 /* ===== 「次はこれ」の順番ガイド ===== */
-var STEPS = [['1','2FAのQR'],['2','ユーザー名'],['3','パスワード'],['4','保存']];
+var STEPS = [['1','残高画面'],['2','ユーザー名'],['3','2FAキー'],['4','保存']];
 var NEXT_STEP = 0, STEPS_WIRED = false;
 
 function renderSteps(){
@@ -589,13 +596,13 @@ function renderSteps(){
     STEPS_WIRED = true;
     $('formPanel').addEventListener('input', renderSteps);
     $('nextUp').onclick = function(){
-      if (NEXT_STEP === 0) $('btnScanQr').click();
+      if (NEXT_STEP === 0) $('fBalance').focus();
       else if (NEXT_STEP === 1) $('fUser').focus();
-      else if (NEXT_STEP === 2) $('fPassword').focus();
+      else if (NEXT_STEP === 2) $('btnScanQr').click();
       else $('btnSave').click();
     };
   }
-  var v = [$('fSecret').value.trim(), $('fUser').value.trim(), $('fPassword').value.trim()];
+  var v = [$('fBalance').value.trim(), $('fUser').value.trim(), $('fSecret').value.trim()];
   var cur = (!v[0] && !v[1] && !v[2]) ? 0 : !v[1] ? 1 : !v[2] ? 2 : 3;
   var h = '';
   for (var i=0; i<4; i++){
@@ -605,9 +612,9 @@ function renderSteps(){
     h += '<div class="' + c + '"><b>' + mark + '</b>' + STEPS[i][1] + '</div>';
   }
   $('steps').innerHTML = h;
-  $('nextUp').textContent = ['次は ① 2FAのQRを読む',
+  $('nextUp').textContent = ['次は ① 残高を入れる',
                              '次は ② ユーザー名を入れる',
-                             '次は ③ パスワードを入れる',
+                             '次は ③ 2FAのQRを撮る',
                              '次は ④ 保存する'][cur];
   NEXT_STEP = cur;
 }
@@ -1118,6 +1125,29 @@ document.addEventListener('DOMContentLoaded', function(){
     DB.accounts = DB.accounts.filter(function(a){ return ids.indexOf(String(a.id)) < 0; });
     SEL = {}; save(); toast('🗑 消しました');
   };
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-jump]'), function(b){
+    b.onclick = function(){ $(b.getAttribute('data-jump')).focus(); };
+  });
+
+  var drop = $('drop');
+  ['dragenter','dragover'].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add('hot'); });
+  });
+  ['dragleave','drop'].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove('hot'); });
+  });
+  drop.addEventListener('drop', function(e){
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) handleQrFile(f);
+  });
+  document.addEventListener('paste', function(e){
+    var items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    for (var i=0;i<items.length;i++){
+      if (items[i].type.indexOf('image') === 0){ handleQrFile(items[i].getAsFile()); break; }
+    }
+  });
 
   $('btnScanQr').onclick = function(){ $('filePick').value = ''; $('filePick').click(); };
   $('filePick').onchange = function(){ handleQrFile(this.files[0]); };
