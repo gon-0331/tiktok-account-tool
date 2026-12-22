@@ -174,6 +174,15 @@ main{max-width:1180px; margin:0 auto; padding:16px; display:grid; gap:16px;
 .modal{background:var(--card); border-radius:22px; padding:18px; width:min(94vw,420px);
        max-height:88vh; overflow:auto}
 .modal h3{margin:0 0 10px; font-size:17px; font-weight:800}
+.give{display:grid; gap:9px; margin:4px 0 12px}
+.give .row{background:var(--soft); border:1px solid var(--line); border-radius:14px; padding:10px 12px}
+.give .row span{display:block; font-size:12px; font-weight:800; color:var(--muted); margin-bottom:3px}
+.give .row b{display:block; font-size:17px; font-weight:800; word-break:break-all; line-height:1.45}
+.give .row b.big{font-size:34px; letter-spacing:.12em; text-align:center}
+.give .row button{margin-top:8px; border:1px solid var(--line); background:var(--card); color:var(--ink);
+                  border-radius:999px; padding:8px 15px; font-size:13px; font-weight:800}
+.warnbox{background:#FFF4E0; border:1px solid #F0D8A8; border-radius:14px; padding:10px 12px;
+         font-size:12px; font-weight:700; color:#6B5323; line-height:1.65; margin-bottom:11px}
 .code6{font-size:44px; font-weight:800; letter-spacing:.14em; text-align:center;
        background:var(--soft); border-radius:16px; padding:14px 8px; margin:8px 0 4px;
        font-variant-numeric:tabular-nums}
@@ -337,6 +346,25 @@ main{max-width:1180px; margin:0 auto; padding:16px; display:grid; gap:16px;
     <div id="qrbox"></div>
     <p class="code6-left" style="margin:10px 0">認証アプリのカメラで読み取ってください</p>
     <button class="btn-sub" id="qrClose">閉じる</button>
+  </div>
+</div>
+
+<div class="veil" id="veilGive">
+  <div class="modal">
+    <h3 id="giveWho">📤 渡す</h3>
+    <div class="warnbox">別の端末のカメラを、このQRに向けてください。<br>人に見られない場所で出してください。</div>
+    <div id="giveBox"></div>
+    <p class="code6-left" style="margin:10px 0">出てきたリンクをタップすると、受け取れます</p>
+    <button class="btn-sub" id="giveClose">閉じる</button>
+  </div>
+</div>
+
+<div class="veil" id="veilTake">
+  <div class="modal">
+    <h3 id="takeWho">📥 受け取りました</h3>
+    <div class="warnbox">この画面はこの端末に <b>保存されません</b>。閉じると消えます。<br>コピーして TikTok に貼ってください。</div>
+    <div class="give" id="takeBox"></div>
+    <button class="btn-sub" id="takeClose">閉じる</button>
   </div>
 </div>
 
@@ -622,6 +650,7 @@ function card(a){
 
   var done = (a.state === '抜き済み');
   var keys = a.secret ? '<button data-do="code">🔑 6桁</button><button data-do="qr">📱 QR</button>' : '';
+  var give = (a.user || a.password || a.secret) ? '<button data-do="give">📤 渡す</button>' : '';
 
   return '' +
   '<div class="acc ' + cls + '" data-id="' + a.id + '">' +
@@ -638,7 +667,7 @@ function card(a){
       (done
         ? '<button data-do="keep">📦 保管中にもどす</button>' + keys
         : '<button class="go" data-do="login">✅ 今日ログインした</button>' + keys) +
-      '<button data-do="edit">✏️ 直す</button>' +
+      '<button data-do="edit">✏️ 直す</button>' + give +
     '</div>' +
   '</div>';
 }
@@ -674,6 +703,8 @@ function cardAction(what, id){
     showCode(raw.secret, raw.user);
   } else if (what === 'qr'){
     showQr(raw.secret, raw.user);
+  } else if (what === 'give'){
+    showGive(raw);
   } else if (what === 'edit'){
     startEdit(raw);
   } else if (what === 'keep'){
@@ -796,6 +827,92 @@ function showCode(secret, who){
 function closeCode(){ clearInterval(codeTimer); $('veilCode').classList.remove('on'); }
 
 /* ===== QRを出す ===== */
+var HAND_BASE = location.href.split('#')[0].split('?')[0];
+
+/* ===== 📤 渡す / 📥 受け取る ===== */
+function b64url(str){
+  return btoa(unescape(encodeURIComponent(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function unb64url(s){
+  s = String(s || '').replace(/-/g,'+').replace(/_/g,'/');
+  while (s.length % 4) s += '=';
+  return decodeURIComponent(escape(atob(s)));
+}
+
+function copyText(text, what){
+  function ok(){ toast('📋 ' + what + 'をコピーしました'); }
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); ok(); }
+    catch(e){ toast('コピーできませんでした。長押しで選んでください'); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(ok, fallback);
+  } else { fallback(); }
+}
+
+function showGive(a){
+  var pack = { u: a.user || '', p: a.password || '', s: a.secret || '', d: a.device || '' };
+  if (!pack.u && !pack.p && !pack.s){ toast('渡せる中身がありません'); return; }
+  var url = HAND_BASE + '#h=' + b64url(JSON.stringify(pack));
+  $('giveWho').textContent = '📤 ' + (a.user || a.device || '') + ' を渡す';
+  $('giveBox').innerHTML = '';
+  new QRCode($('giveBox'), { text: url, width: 272, height: 272, correctLevel: QRCode.CorrectLevel.M });
+  $('veilGive').classList.add('on');
+}
+
+var takeTimer = null;
+
+function giveRow(label, val, key){
+  return '<div class="row"><span>' + label + '</span><b>' + esc(val) + '</b>' +
+         '<button type="button" data-copy="' + key + '">📋 ' + label + 'をコピー</button></div>';
+}
+
+function openTake(pack){
+  var h = '';
+  if (pack.u) h += giveRow('ユーザー名', pack.u, 'u');
+  if (pack.p) h += giveRow('パスワード', pack.p, 'p');
+  if (pack.s) h += '<div class="row"><span>いまの6桁</span><b class="big" id="takeCode">------</b>' +
+                   '<p class="code6-left" id="takeLeft" style="margin:6px 0 0">　</p>' +
+                   '<button type="button" data-copy="c">📋 6桁をコピー</button></div>';
+  if (!h) h = '<div class="row"><b>中身がありませんでした</b></div>';
+  $('takeWho').textContent = '📥 ' + (pack.u || pack.d || '') + ' を受け取りました';
+  $('takeBox').innerHTML = h;
+  Array.prototype.forEach.call($('takeBox').querySelectorAll('[data-copy]'), function(b){
+    b.onclick = function(){
+      var k = b.getAttribute('data-copy');
+      var v = (k === 'u') ? pack.u
+            : (k === 'p') ? pack.p
+            : ($('takeCode') ? $('takeCode').textContent.replace(/\s/g,'') : '');
+      copyText(v, (k === 'u') ? 'ユーザー名' : (k === 'p') ? 'パスワード' : '6桁');
+    };
+  });
+  clearInterval(takeTimer);
+  if (pack.s){
+    var tick = function(){
+      var c = totp(pack.s);
+      $('takeCode').textContent = c ? (c.slice(0,3) + ' ' + c.slice(3)) : 'よめません';
+      $('takeLeft').textContent = 'あと ' + (30 - Math.floor(Date.now()/1000) % 30) + ' 秒で変わります';
+    };
+    tick(); takeTimer = setInterval(tick, 1000);
+  }
+  $('veilTake').classList.add('on');
+}
+
+function checkHand(){
+  var m = String(location.hash || '').match(/^#h=(.+)$/);
+  if (!m) return;
+  try { history.replaceState(null, '', location.pathname + location.search); }
+  catch(e){ location.hash = ''; }
+  var pack;
+  try { pack = JSON.parse(unb64url(m[1])); }
+  catch(e){ toast('受け取れませんでした'); return; }
+  openTake(pack);
+}
+
 function showQr(secret, who){
   if (!secret){ toast('2FAキーが入っていません'); return; }
   var uri = 'otpauth://totp/TikTok:' + encodeURIComponent(who || 'account') +
@@ -1012,6 +1129,8 @@ document.addEventListener('DOMContentLoaded', function(){
 
   $('btnShowQr').onclick = function(){ showQr($('fSecret').value.replace(/\s/g,'').toUpperCase(), $('fUser').value); };
   $('qrClose').onclick = function(){ $('veilQr').classList.remove('on'); };
+  $('giveClose').onclick = function(){ $('veilGive').classList.remove('on'); };
+  $('takeClose').onclick = function(){ $('veilTake').classList.remove('on'); clearInterval(takeTimer); };
   $('btnShowCode').onclick = function(){ showCode($('fSecret').value.replace(/\s/g,'').toUpperCase(), $('fUser').value); };
   $('codeClose').onclick = closeCode;
 
@@ -1035,8 +1154,11 @@ document.addEventListener('DOMContentLoaded', function(){
     toast('⚙️ 設定を保存しました');
   };
 
+  window.addEventListener('hashchange', checkHand);
+
   load();
   clearForm();
+  checkHand();
 });
 </script>
 </body>
