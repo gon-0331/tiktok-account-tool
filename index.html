@@ -273,7 +273,7 @@ main{max-width:1180px; margin:0 auto; padding:16px; display:grid; gap:16px;
 
     <div class="field">
       <label>ユーザー名</label>
-      <input id="fUser" placeholder="@user1234567890123">
+      <input id="fUser" placeholder="user1234567890123">
     </div>
 
     <div class="field">
@@ -477,6 +477,7 @@ function build(){
   var st = DB.settings, td = today0();
   var accounts = DB.accounts.map(function(a){
     var o = Object.assign({}, a);
+    o.user = String(o.user || '').replace(/^@+/, '');
     o.state = STATES.indexOf(o.state) >= 0 ? o.state : '保管中';
 
     o.loginLeft = null; o.loginDue = '';
@@ -761,7 +762,7 @@ function clearForm(){
 }
 
 function saveForm(){
-  var user = $('fUser').value.trim();
+  var user = $('fUser').value.trim().replace(/^@+/, '');
   var secret = $('fSecret').value.replace(/\s/g,'').toUpperCase();
   if (!user && !$('fDevice').value.trim()){
     toast('ユーザー名か端末のどちらかは入れてください'); $('fUser').focus(); return;
@@ -862,7 +863,7 @@ function copyText(text, what){
 }
 
 function showGive(a){
-  var pack = { u: a.user || '', p: a.password || '', s: a.secret || '', d: a.device || '' };
+  var pack = { u: String(a.user || '').replace(/^@+/, ''), p: a.password || '', s: a.secret || '', d: a.device || '' };
   if (!pack.u && !pack.p && !pack.s){ toast('渡せる中身がありません'); return; }
   var url = HAND_BASE + '#h=' + b64url(JSON.stringify(pack));
   $('giveWho').textContent = '📤 ' + (a.user || a.device || '') + ' を渡す';
@@ -938,7 +939,7 @@ function gotQrText(text){
   renderSteps();
   var u = String(text).match(/totp\/(?:[^:]+:)?([^?]+)/);
   if (u && !$('fUser').value){
-    try { $('fUser').value = decodeURIComponent(u[1]); } catch(e){}
+    try { $('fUser').value = decodeURIComponent(u[1]).replace(/^@+/, ''); } catch(e){}
   }
   toast('📱 2FAキーを読み取りました');
   return true;
